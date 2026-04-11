@@ -19,6 +19,11 @@ const studentSchema = new mongoose.Schema({
     studentId: {
         type: String,
         unique: true
+    },
+    role: {
+    type: String,
+    enum: ['student'],
+    default: 'student'
     }
 }, { timestamps: true });
 

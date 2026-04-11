@@ -4,23 +4,16 @@ import Book from "../models/book.js";
 // Borrow Book
 export const borrowBook = async (req, res) => {
     try {
-        // Enforcing student access only
-        if (req.user.role !== 'Student') {
-            return res.status(403).json({
-                message: 'Only Students can borrow books.'
-            });
-        }
-
-        const { studentId, staffId, bookId, returnDate } = req.body;
+        const { staffId, bookId, returnDate } = req.body;
 
         // To check if student already has a borrowed book
         const existingBorrow = await Borrow.findOne({
-            borrowedBy: studentId,
+            borrowedBy: req.user.id,
             status: 'OUT'
         });
 
         if (existingBorrow) {
-            return res.status(404).json({ message: 'Student already has a borrowed book. Return it first'});
+            return res.status(400).json({ message: 'Student already has a borrowed book. Return it first'});
         }
 
         // Check if book exists
@@ -35,7 +28,7 @@ export const borrowBook = async (req, res) => {
         }
 
         const borrow = await Borrow.create({
-            borrowedBy: req.user._id,
+            borrowedBy: req.user.id,
             book: bookId,
             status: 'OUT',
             issuedBy: staffId,

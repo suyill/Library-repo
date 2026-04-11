@@ -18,29 +18,26 @@ export const registerStaff = async (req, res) => {
     try {
         const { name, email, password } = req.body;
 
+        if ( !name || !email || !password ) {
+            return res.status(400).json({ message: 'All field required' });
+        }
+
         // Check if staff already exists
         const existingStaff = await Staff.findOne({ email });
         if (existingStaff) {
             return res.status(400).json({ message: "Email already in use" });
         }
 
-        // Hash password
-        const salt = await bcrypt.genSalt(10);
-        const hashedPassword = await bcrypt.hash(password, salt);
-
         // Create staff
         const staff = await Staff.create({
             name,
             email,
-            password: hashedPassword,
+            password,
             staffId: `STAFF-${Date.now()}`
         });
 
-        const token = generateToken(staff._id);
-
         res.status(201).json({
             message: "Staff registered successfully",
-            token,
             staff: {
                 id: staff._id,
                 name: staff.name,
@@ -59,6 +56,10 @@ export const registerStaff = async (req, res) => {
 export const loginStaff = async (req, res) => {
     try {
         const { email, password } = req.body;
+
+        if (!email || !password) {
+            return res.status(400).json({ message: "Email and password are required" });
+    }
 
         // Find staff
         const staff = await Staff.findOne({ email });

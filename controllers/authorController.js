@@ -18,25 +18,23 @@ export const registerAuthor = async (req, res) => {
     try {
         const { name, email, password } = req.body;
 
+        if ( !name || !email || !password ) {
+            return res.status(400).json({ message: 'All field required' });
+        }
+
         const existingAuthor = await Author.findOne({ email });
         if (existingAuthor) {
             return res.status(400).json({ message: "Email already in use" });
         }
 
-        const salt = await bcrypt.genSalt(10);
-        const hashedPassword = await bcrypt.hash(password, salt);
-
         const author = await Author.create({
             name,
             email,
-            password: hashedPassword
+            password
         });
-
-        const token = generateToken(author._id);
         
         res.status(201).json({
             message: "Author registered successfully",
-            token,
             author: {
                 id: author._id,
                 name: author.name,
@@ -54,6 +52,10 @@ export const registerAuthor = async (req, res) => {
 export const loginAuthor = async (req, res) => {
     try {
         const { email, password } = req.body;
+
+        if (!email || !password) {
+            return res.status(400).json({ message: "Email and password are required" });
+        }
 
         const author = await Author.findOne({ email });
         if (!author) {

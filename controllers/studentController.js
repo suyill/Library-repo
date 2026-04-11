@@ -18,27 +18,24 @@ export const registerStudent = async (req, res) => {
     try {
         const { name, email, password } = req.body;
 
+        if (!name || !email || !password) {
+            return res.status(400).json({ message: "All fields required" });
+        }
+
         const existingStudent = await Student.findOne({ email });
         if (existingStudent) {
             return res.status(400).json({ message: "Email already in use" });
         }
 
-        // Hash password
-        const salt = await bcrypt.genSalt(10);
-        const hashedPassword = await bcrypt.hash(password, salt);
-
         const student = await Student.create({
             name,
             email,
-            password: hashedPassword,
+            password,
             studentId: `STU-${Date.now()}`
         });
 
-        const token = generateToken(student._id);
-
         res.status(201).json({
             message: "Student registered successfully",
-            token,
             student: {
                 id: student._id,
                 name: student.name,
@@ -58,15 +55,19 @@ export const loginStudent = async (req, res) => {
     try {
         const { email, password } = req.body;
 
+        if (!email || !password) {
+            return res.status(400).json({ message: "Email and password are required" });
+    }
+
         const student = await Student.findOne({ email });
         if (!student) {
-            return res.status(401).json({ message: "Invalid credentials" });
+            return res.status(400).json({ message: "Invalid credentials" });
         }
 
         // Compare password
         const isMatch = await bcrypt.compare(password, student.password);
         if (!isMatch) {
-            return res.status(401).json({ message: "Invalid credentials" });
+            return res.status(400).json({ message: "Invalid credentials" });
         }
 
         // Generate token

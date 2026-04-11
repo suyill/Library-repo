@@ -21,6 +21,11 @@ const authorSchema = new mongoose.Schema({
     bio: {
         type: String
     },
+    role: {
+    type: String,
+    enum: ['author'],
+    default: 'author'
+    },
     books: [
         {
             type: mongoose.Schema.Types.ObjectId,

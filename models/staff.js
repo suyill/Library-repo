@@ -19,6 +19,11 @@ const staffSchema = new mongoose.Schema({
     staffId: {
         type: String,
         unique: true,
+    },
+    role: {
+    type: String,
+    enum: ['staff'],
+    default: 'staff'
     }
 }, { timestamps: true });
 
